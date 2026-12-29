@@ -1,0 +1,26 @@
+{
+  "id": "qobuz-in-mochy-flac",
+  "name": "Qobuz in Mochy (FLAC)",
+  "version": "0.3.0",
+  "description": "Lossless FLAC source powered by Hires Taco",
+  "author": "Qobuz in Mochy",
+  "category": "sources",
+  "subcategory": "stream",
+  "flairs": [
+    "qobuz",
+    "lossless",
+    "flac"
+  ],
+  "icon": "icon.jpg",
+  "banner": "banner.jpg",
+  "url": "https://YOUR-WORKER-URL.workers.dev",
+  "resources": [
+    "search",
+    "stream"
+  ],
+  "domains": [
+    "YOUR-WORKER-URL.workers.dev"
+  ],
+  "allowDownloads": true,
+  "checkValidLossless": false
+}
