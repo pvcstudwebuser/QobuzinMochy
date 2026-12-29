@@ -43,41 +43,71 @@ function unwrap(v) {
   return v && v.data !== undefined ? v.data : v;
 }
 
+
 async function getJson(url) {
   const r = await fetch(url, {
     headers: { accept: "application/json" },
     redirect: "follow"
   });
 
+  const text = await r.text();
+  let body;
+
+  try {
+    body = JSON.parse(text);
+  } catch {
+    throw new Error(
+      "Hires Taco returned invalid JSON (HTTP " +
+        r.status +
+        "): " +
+        text.slice(0, 200)
+    );
+  }
+
   if (!r.ok) {
-    throw new Error("Hires Taco API returned HTTP " + r.status);
+    throw new Error(
+      "Hires Taco API returned HTTP " + r.status
+    );
   }
-
-  const ct = r.headers.get("content-type") || "";
-
-  if (!ct.includes("json")) {
-    throw new Error("Hires Taco returned non-JSON content");
-  }
-
-  const body = await r.json();
 
   if (body && body.success === false) {
     throw new Error(
-      str(body.error || body.message, "Hires Taco request failed")
+      str(
+        body.error || body.message,
+        "Hires Taco request failed"
+      )
     );
   }
 
   return unwrap(body);
 }
 
+
+
 function extractRows(data) {
   if (Array.isArray(data)) return data;
-  if (Array.isArray(data?.tracks)) return data.tracks;
-  if (Array.isArray(data?.tracks?.items)) return data.tracks.items;
-  if (Array.isArray(data?.items)) return data.items;
-  if (Array.isArray(data?.results)) return data.results;
+
+  if (Array.isArray(data?.tracks?.items))
+    return data.tracks.items;
+
+  if (Array.isArray(data?.tracks))
+    return data.tracks;
+
+  if (Array.isArray(data?.albums?.items))
+    return data.albums.items;
+
+  if (Array.isArray(data?.albums))
+    return data.albums;
+
+  if (Array.isArray(data?.items))
+    return data.items;
+
+  if (Array.isArray(data?.results))
+    return data.results;
+
   return [];
 }
+
 
 function qualityId(requested, raw = {}) {
   const q = str(requested, "LOSSLESS").toUpperCase();
