@@ -1,0 +1,3 @@
+name = "qobuz-mochy-adapter"
+main = "worker.js"
+compatibility_date = "2026-12-30" 
