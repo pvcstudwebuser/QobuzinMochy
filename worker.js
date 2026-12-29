@@ -1,20 +1,15 @@
 /*
  * Qobuz in Mochy (FLAC) — Cloudflare Worker adapter
  *
- * Deploy this as a Cloudflare Worker. Then put the resulting
- * https://<worker> URL in manifest.json's "url" field.
- *
- * It implements Mochy's HTTP web-source contract:
+ * Endpoints:
  *   GET /manifest.json
- *   GET /search?q=...&quality=LOSSLESS
- *   GET /stream/{trackId}?quality=LOSSLESS
- *   GET /audio/{trackId}?quality=LOSSLESS  (proxied audio bytes)
+ *   GET /search?q=...
+ *   GET /stream/{trackId}
+ *   GET /audio/{trackId}
  *
- * Uses Hires Taco/Qobuz-DL API endpoints:
+ * Hires Taco API:
  *   /api/get-music?q=...&offset=0&limit=...
  *   /api/download-music?track_id=...&quality=6|7|27
- *
- * Use only with authorized access. This does not bypass DRM or account checks.
  */
 
 const HIRES = "https://hires-taco.onrender.com";
@@ -50,16 +45,28 @@ function unwrap(v) {
 
 async function getJson(url) {
   const r = await fetch(url, {
-    headers: { "accept": "application/json" },
+    headers: { accept: "application/json" },
     redirect: "follow"
   });
-  if (!r.ok) throw new Error("Hires Taco API returned HTTP " + r.status);
-  const ct = r.headers.get("content-type") || "";
-  if (!ct.includes("json")) throw new Error("Hires Taco returned non-JSON content");
-  const body = await r.json();
-  if (body && body.success === false) {
-    throw new Error(str(body.error || body.message, "Hires Taco request failed"));
+
+  if (!r.ok) {
+    throw new Error("Hires Taco API returned HTTP " + r.status);
   }
+
+  const ct = r.headers.get("content-type") || "";
+
+  if (!ct.includes("json")) {
+    throw new Error("Hires Taco returned non-JSON content");
+  }
+
+  const body = await r.json();
+
+  if (body && body.success === false) {
+    throw new Error(
+      str(body.error || body.message, "Hires Taco request failed")
+    );
+  }
+
   return unwrap(body);
 }
 
@@ -74,59 +81,124 @@ function extractRows(data) {
 
 function qualityId(requested, raw = {}) {
   const q = str(requested, "LOSSLESS").toUpperCase();
-  const bits = num(raw.maximum_bit_depth ?? raw.album?.maximum_bit_depth, 16);
-  const rate = num(raw.maximum_sampling_rate ?? raw.album?.maximum_sampling_rate, 44.1);
+
   if (q === "HI_RES_LOSSLESS") return 27;
-  // Lossless-only source: never silently downgrade to MP3.
+
+  // Lossless-only source; do not silently downgrade to MP3.
   return 6;
 }
 
 function mapTrack(t) {
-  const album = t?.album && typeof t.album === "object" ? t.album : {};
-  const performer = t?.performer && typeof t.performer === "object" ? t.performer : {};
-  const image = album.image && typeof album.image === "object" ? album.image : {};
-  const bits = num(t?.maximum_bit_depth ?? album.maximum_bit_depth, 16);
-  const rate = num(t?.maximum_sampling_rate ?? album.maximum_sampling_rate, 44.1);
+  const album =
+    t?.album && typeof t.album === "object" ? t.album : {};
+
+  const performer =
+    t?.performer && typeof t.performer === "object"
+      ? t.performer
+      : {};
+
+  const image =
+    album.image && typeof album.image === "object"
+      ? album.image
+      : {};
+
+  const bits = num(
+    t?.maximum_bit_depth ?? album.maximum_bit_depth,
+    16
+  );
+
+  const rate = num(
+    t?.maximum_sampling_rate ?? album.maximum_sampling_rate,
+    44.1
+  );
+
   return {
     id: String(t.id),
     title: str(t.title, "Unknown title"),
-    artist: str(performer.name, str(t.artist, "Unknown artist")),
-    album: str(album.title, str(t.albumTitle, "")),
+    artist: str(
+      performer.name,
+      str(t.artist, "Unknown artist")
+    ),
+    album: str(
+      album.title,
+      str(t.albumTitle, "")
+    ),
     duration: num(t.duration, 0),
     isrc: str(t.isrc, "") || undefined,
     codec: "FLAC",
     quality: bits >= 24 ? "HI_RES_LOSSLESS" : "LOSSLESS",
     sampleRate: Math.round(rate * 1000),
     bitDepth: bits,
-    artwork: str(image.large, str(image.thumbnail, str(t.cover, ""))) || undefined
+    artwork:
+      str(
+        image.large,
+        str(image.thumbnail, str(t.cover, ""))
+      ) || undefined
   };
 }
 
 async function search(q, limit) {
-  const url = HIRES + "/api/get-music?q=" + encodeURIComponent(q) +
-    "&offset=0&limit=" + encodeURIComponent(String(limit));
+  const url =
+    HIRES +
+    "/api/get-music?q=" +
+    encodeURIComponent(q) +
+    "&offset=0&limit=" +
+    encodeURIComponent(String(limit));
+
   const data = await getJson(url);
+
   return extractRows(data)
-    .filter(t => t && t.id !== undefined && t.id !== null && t.title && t.streamable !== false)
+    .filter(
+      t =>
+        t &&
+        t.id !== undefined &&
+        t.id !== null &&
+        t.title &&
+        t.streamable !== false
+    )
     .slice(0, limit)
     .map(mapTrack);
 }
 
 async function resolveDownload(trackId, quality) {
-  const choices = Number(quality) === 27 ? [27, 7, 6] : [Number(quality) || 6];
+  const choices =
+    Number(quality) === 27
+      ? [27, 7, 6]
+      : [Number(quality) || 6];
+
   let lastError;
+
   for (const qid of choices) {
     try {
-      const url = HIRES + "/api/download-music?track_id=" + encodeURIComponent(trackId) +
-        "&quality=" + encodeURIComponent(String(qid));
+      const url =
+        HIRES +
+        "/api/download-music?track_id=" +
+        encodeURIComponent(trackId) +
+        "&quality=" +
+        encodeURIComponent(String(qid));
+
       const data = await getJson(url);
-      const mediaUrl = str(data?.url || data?.download_url || data?.downloadUrl || data?.streamUrl);
-      if (/^https:\/\//i.test(mediaUrl)) return { mediaUrl, quality: qid };
-      lastError = new Error("Hires Taco did not return a direct HTTPS audio URL for quality " + qid);
+
+      const mediaUrl = str(
+        data?.url ||
+          data?.download_url ||
+          data?.downloadUrl ||
+          data?.streamUrl
+      );
+
+      if (/^https:\/\//i.test(mediaUrl)) {
+        return { mediaUrl, quality: qid };
+      }
+
+      lastError = new Error(
+        "Hires Taco did not return a direct HTTPS audio URL for quality " +
+          qid
+      );
     } catch (e) {
       lastError = e;
     }
   }
+
   throw lastError || new Error("No FLAC quality was available");
 }
 
@@ -142,9 +214,14 @@ function corsHeaders(extra = {}) {
 export default {
   async fetch(request) {
     const u = new URL(request.url);
+
     if (request.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers: corsHeaders() });
+      return new Response(null, {
+        status: 204,
+        headers: corsHeaders()
+      });
     }
+
     try {
       if (u.pathname === "/manifest.json") {
         return json({
@@ -164,56 +241,117 @@ export default {
 
       if (u.pathname === "/search") {
         const q = str(u.searchParams.get("q")).trim();
-        if (!q) return json({ tracks: [] });
-        const tracks = await search(q, Math.max(5, Math.min(10, Number(u.searchParams.get("limit")) || 10)));
+
+        if (!q) {
+          return json({ tracks: [] });
+        }
+
+        const requestedLimit = Number.parseInt(
+          u.searchParams.get("limit") || "10",
+          10
+        );
+
+        const limit = Number.isFinite(requestedLimit)
+          ? Math.max(5, Math.min(10, requestedLimit))
+          : 10;
+
+        const tracks = await search(q, limit);
+
         return json({ tracks });
       }
 
-      const streamMatch = u.pathname.match(/^\/stream\/([^/]+)\/?$/);
+      const streamMatch = u.pathname.match(
+        /^\/stream\/([^/]+)\/?$/
+      );
+
       if (streamMatch) {
         const trackId = decodeURIComponent(streamMatch[1]);
         const q = u.searchParams.get("quality") || "LOSSLESS";
         const qid = qualityId(q);
+
         return json({
-          url: u.origin + "/audio/" + encodeURIComponent(trackId) + "?quality=" + encodeURIComponent(q),
+          url:
+            u.origin +
+            "/audio/" +
+            encodeURIComponent(trackId) +
+            "?quality=" +
+            encodeURIComponent(q),
           format: "flac",
           codec: "flac",
-          quality: qid === 6 ? "LOSSLESS" : "HI_RES_LOSSLESS",
-          sampleRate: qid === 27 ? 192000 : (qid === 7 ? 96000 : 44100),
+          quality:
+            qid === 6 ? "LOSSLESS" : "HI_RES_LOSSLESS",
+          sampleRate: qid === 27 ? 192000 : 44100,
           bitDepth: qid === 6 ? 16 : 24
         });
       }
 
-      const audioMatch = u.pathname.match(/^\/audio\/([^/]+)\/?$/);
+      const audioMatch = u.pathname.match(
+        /^\/audio\/([^/]+)\/?$/
+      );
+
       if (audioMatch) {
         const trackId = decodeURIComponent(audioMatch[1]);
         const q = u.searchParams.get("quality") || "LOSSLESS";
         const qid = qualityId(q);
+
         const resolved = await resolveDownload(trackId, qid);
         const mediaUrl = resolved.mediaUrl;
+
         const headers = new Headers();
         const range = request.headers.get("range");
-        if (range) headers.set("range", range);
+
+        if (range) {
+          headers.set("range", range);
+        }
+
         const media = await fetch(mediaUrl, {
           method: request.method === "HEAD" ? "HEAD" : "GET",
           headers,
           redirect: "follow"
         });
+
         const responseHeaders = new Headers(corsHeaders());
-        for (const key of ["content-type", "content-length", "content-range", "accept-ranges", "etag", "last-modified"]) {
+
+        for (const key of [
+          "content-type",
+          "content-length",
+          "content-range",
+          "accept-ranges",
+          "etag",
+          "last-modified"
+        ]) {
           const value = media.headers.get(key);
-          if (value) responseHeaders.set(key, value);
+
+          if (value) {
+            responseHeaders.set(key, value);
+          }
         }
-        if (!responseHeaders.get("content-type")) responseHeaders.set("content-type", "audio/flac");
-        return new Response(request.method === "HEAD" ? null : media.body, {
-          status: media.status,
-          headers: responseHeaders
-        });
+
+        if (!responseHeaders.get("content-type")) {
+          responseHeaders.set("content-type", "audio/flac");
+        }
+
+        return new Response(
+          request.method === "HEAD" ? null : media.body,
+          {
+            status: media.status,
+            headers: responseHeaders
+          }
+        );
       }
 
-      return json({ error: "Not found. Use /manifest.json, /search, /stream/{id}." }, 404);
+      return json(
+        {
+          error:
+            "Not found. Use /manifest.json, /search, /stream/{id}."
+        },
+        404
+      );
     } catch (e) {
-      return json({ error: str(e?.message, "Adapter error") }, 502);
+      return json(
+        { error: str(e?.message, "Adapter error") },
+        502
+      );
     }
   }
 };
