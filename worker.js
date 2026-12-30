@@ -253,10 +253,8 @@ export default {
     }
 
     try {
-      if (u.pathname === "/manifest.json") {
+      if (u.pathname === "/manifest.json") 
         return json({
-          {
-  id: "qobuz-in-mochy-flac",
   id: "qobuz-in-mochy-flac",
   name: "QobuzinMochy",
   version: "1.0.1",
@@ -264,21 +262,12 @@ export default {
   author: "baconhd",
   category: "sources",
   subcategory: "stream",
-  flairs: [
-    "qobuz",
-    "lossless",
-    "flac"
-  ],
+  flairs: ["qobuz", "lossless", "flac"],
   icon: "https://raw.githubusercontent.com/pvcstudwebuser/QobuzinMochy/main/icon.png",
   banner: "https://raw.githubusercontent.com/pvcstudwebuser/QobuzinMochy/main/banner.jpg",
   url: "https://qobuz-mochy-adapter.anywayisbaconispro7.workers.dev/",
-  resources: [
-    "search",
-    "stream"
-  ],
-  domains: [
-    "qobuz-mochy-adapter.anywayisbaconispro7.workers.dev"
-  ],
+  resources: ["search", "stream"],
+  domains: ["qobuz-mochy-adapter.anywayisbaconispro7.workers.dev"],
   allowDownloads: true,
   checkValidLossless: false
 });
