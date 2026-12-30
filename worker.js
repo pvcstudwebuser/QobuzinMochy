@@ -257,21 +257,31 @@ export default {
         return json({
           {
   id: "qobuz-in-mochy-flac",
+  id: "qobuz-in-mochy-flac",
   name: "QobuzinMochy",
   version: "1.0.1",
-  description: "Search and stream lossless FLAC music powered by Hires Taco.",
+  description: "Stream Qobuz on Mochy (without any account🤑✌️)",
   author: "baconhd",
   category: "sources",
   subcategory: "stream",
-  flairs: ["qobuz", "lossless", "flac"],
-  icon: "https://pvcstudwebuser.github.io/QobuzinMochy/icon.png",
-  banner: "https://pvcstudwebuser.github.io/QobuzinMochy/banner.jpg",
+  flairs: [
+    "qobuz",
+    "lossless",
+    "flac"
+  ],
+  icon: "https://raw.githubusercontent.com/pvcstudwebuser/QobuzinMochy/main/icon.png",
+  banner: "https://raw.githubusercontent.com/pvcstudwebuser/QobuzinMochy/main/banner.jpg",
   url: "https://qobuz-mochy-adapter.anywayisbaconispro7.workers.dev/",
-  resources: ["search", "stream"],
-  domains: ["qobuz-mochy-adapter.anywayisbaconispro7.workers.dev"],
+  resources: [
+    "search",
+    "stream"
+  ],
+  domains: [
+    "qobuz-mochy-adapter.anywayisbaconispro7.workers.dev"
+  ],
   allowDownloads: true,
   checkValidLossless: false
-        }
+});
 
       if (u.pathname === "/search") {
         const q = str(u.searchParams.get("q")).trim();
