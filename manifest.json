@@ -1,7 +1,7 @@
 {
   "id": "qobuz-in-mochy-flac",
   "name": "QobuzinMochy",
-  "version": "0.3.0",
+  "version": "1.0.1",
   "description": "Stream Qobuz on Mochy (without even paying)",
   "author": "baconhd",
   "category": "sources",
