@@ -11,7 +11,7 @@
     "lossless",
     "flac"
   ],
-  "icon": "icon.jpg",
+  "icon": "icon.png",
   "banner": "banner.jpg",
   "url": "https://YOUR-WORKER-URL.workers.dev",
   "resources": [
