@@ -36,6 +36,8 @@ https://hires-taco.onrender.com/
 **Mochy Modules (wiki)**
 yet for creating a module
 
+**Cloudflare**
+used for their worker and wrangler feature
 
 *(ps: this module is made fully in vibe code, meaning that its Fully AI Generated except the Images, before you hate me, it's because im really really bad at coding oki?)*
 
