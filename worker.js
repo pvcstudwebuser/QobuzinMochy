@@ -255,19 +255,23 @@ export default {
     try {
       if (u.pathname === "/manifest.json") {
         return json({
-          id: MODULE_ID,
-          name: MODULE_NAME,
-          version: "0.3.0",
-          description: "Lossless FLAC source powered by Hires Taco",
-          author: "Qobuz in Mochy",
-          category: "sources",
-          subcategory: "stream",
-          resources: ["search", "stream"],
-          domains: [u.hostname],
-          allowDownloads: true,
-          checkValidLossless: false
-        });
-      }
+          {
+  id: "qobuz-in-mochy-flac",
+  name: "QobuzinMochy",
+  version: "1.0.1",
+  description: "Search and stream lossless FLAC music powered by Hires Taco.",
+  author: "baconhd",
+  category: "sources",
+  subcategory: "stream",
+  flairs: ["qobuz", "lossless", "flac"],
+  icon: "https://YOUR_GITHUB_USERNAME.github.io/YOUR_REPOSITORY/icon.png",
+  banner: "https://YOUR_GITHUB_USERNAME.github.io/YOUR_REPOSITORY/banner.jpg",
+  url: "https://qobuz-mochy-adapter.anywayisbaconispro7.workers.dev/",
+  resources: ["search", "stream"],
+  domains: ["qobuz-mochy-adapter.anywayisbaconispro7.workers.dev"],
+  allowDownloads: true,
+  checkValidLossless: false
+        }
 
       if (u.pathname === "/search") {
         const q = str(u.searchParams.get("q")).trim();
