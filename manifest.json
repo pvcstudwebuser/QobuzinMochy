@@ -1,26 +1,26 @@
-{
-  "id": "qobuz-in-mochy-flac",
-  "name": "QobuzinMochy",
-  "version": "1.0.1",
-  "description": "Stream Qobuz on Mochy (without even paying)",
-  "author": "baconhd",
-  "category": "sources",
-  "subcategory": "stream",
-  "flairs": [
+return json({
+  id: "qobuz-in-mochy-flac",
+  name: "QobuzinMochy",
+  version: "1.0.1",
+  description: "Stream Qobuz on Mochy (without any account🤑✌️)",
+  author: "baconhd",
+  category: "sources",
+  subcategory: "stream",
+  flairs: [
     "qobuz",
     "lossless",
     "flac"
   ],
-  "icon": "icon.png",
-  "banner": "banner.jpg",
-  "url": "https://qobuz-mochy-adapter.anywayisbaconispro7.workers.dev/",
-  "resources": [
+  icon: "https://raw.githubusercontent.com/pvcstudwebuser/QobuzinMochy/main/icon.png",
+  banner: "https://raw.githubusercontent.com/pvcstudwebuser/QobuzinMochy/main/banner.jpg",
+  url: "https://qobuz-mochy-adapter.anywayisbaconispro7.workers.dev/",
+  resources: [
     "search",
     "stream"
   ],
-  "domains": [
+  domains: [
     "qobuz-mochy-adapter.anywayisbaconispro7.workers.dev"
   ],
-  "allowDownloads": true,
-  "checkValidLossless": false
-}
+  allowDownloads: true,
+  checkValidLossless: false
+});
