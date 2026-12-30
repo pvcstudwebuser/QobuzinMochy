@@ -1,9 +1,9 @@
 {
   "id": "qobuz-in-mochy-flac",
-  "name": "Qobuz in Mochy (FLAC)",
-  "version": "0.3.0",
-  "description": "Lossless FLAC source powered by Hires Taco",
-  "author": "Qobuz in Mochy",
+  "name": "QobuzinMochy",
+  "version": "1.0.0",
+  "description": "Stream Qobuz on Mochy (without even paying)",
+  "author": "baconhd",
   "category": "sources",
   "subcategory": "stream",
   "flairs": [
