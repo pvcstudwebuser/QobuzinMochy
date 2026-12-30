@@ -13,13 +13,13 @@
   ],
   "icon": "icon.png",
   "banner": "banner.jpg",
-  "url": "https://YOUR-WORKER-URL.workers.dev",
+  "url": "https://qobuz-mochy-adapter.anywayisbaconispro7.workers.dev/",
   "resources": [
     "search",
     "stream"
   ],
   "domains": [
-    "YOUR-WORKER-URL.workers.dev"
+    "qobuz-mochy-adapter.anywayisbaconispro7.workers.dev"
   ],
   "allowDownloads": true,
   "checkValidLossless": false
