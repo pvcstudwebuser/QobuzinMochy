@@ -14,7 +14,7 @@
 
 const HIRES = "https://hires-taco.onrender.com";
 const MODULE_ID = "qobuz-in-mochy-flac";
-const MODULE_NAME = "Qobuz in Mochy (FLAC)";
+const MODULE_NAME = "QobuzinMochy";
 
 function json(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
